@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+.venv/
+.DS_Store
+airflow-scheduler/logs/*
+!airflow-scheduler/logs/.gitkeep
+*.pdf
+!evidencias/*.pdf
+!relatorio/*.pdf

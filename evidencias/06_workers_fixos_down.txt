@@ -1,0 +1,16 @@
+$ docker compose -f docker-compose-workers.yaml down
+ Container calango-worker-1  Stopping
+ Container calango-worker-2  Stopping
+ Container calango-worker-3  Stopping
+ Container calango-worker-2  Stopped
+ Container calango-worker-2  Removing
+ Container calango-worker-3  Stopped
+ Container calango-worker-3  Removing
+ Container calango-worker-1  Stopped
+ Container calango-worker-1  Removing
+ Container calango-worker-1  Removed
+ Container calango-worker-2  Removed
+ Container calango-worker-3  Removed
+
+$ docker ps --filter name=calango-worker
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES

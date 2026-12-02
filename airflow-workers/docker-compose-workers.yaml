@@ -1,0 +1,85 @@
+# =============================================================================
+# Calango - AIRFLOW DISTRIBUÍDO - MÁQUINA 2 - 3 WORKERS FIXOS
+# =============================================================================
+# Cada worker escuta a fila "default" no Redis (Máquina 1), executa a task e grava
+# o estado no banco de metadados. Worker e scheduler nunca conversam diretamente.
+#
+# Pré-requisito: a Máquina 1 (../airflow-scheduler) já está no ar; ela cria a rede
+# calango-airflow-net, o banco e a fila.
+#
+# Uso (dentro de airflow-workers/):
+#   docker compose -f docker-compose-workers.yaml up -d      # sobe os 3 workers
+#   docker compose -f docker-compose-workers.yaml ps
+#   docker compose -f docker-compose-workers.yaml down       # para e DESTRÓI os workers
+#
+# ATENÇÃO: este arquivo e o docker-compose-workers-dynamic.yaml usam o mesmo projeto
+# (calango-workers). Dê "down" em um antes de subir o outro.
+# =============================================================================
+
+name: calango-workers
+
+x-worker-common: &worker-common
+  image: ${AIRFLOW_IMAGE:-apache/airflow}:${AIRFLOW_VERSION:-2.10.5-python3.11}
+  user: "${AIRFLOW_UID:-50000}:0"
+  env_file:
+    - .env
+  environment: &worker-env
+    AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@${META_DB_HOST:-postgres}:${META_DB_PORT:-5432}/airflow
+    AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@${META_DB_HOST:-postgres}:${META_DB_PORT:-5432}/airflow
+    AIRFLOW__CELERY__BROKER_URL: redis://${REDIS_HOST:-redis}:${REDIS_PORT:-6379}/0
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DEFAULT_TIMEZONE: America/Sao_Paulo
+    # Quantas tasks cada worker executa ao mesmo tempo
+    AIRFLOW__CELERY__WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+    FAKESTORE_API_URL: ${FAKESTORE_API_URL:-https://fakestoreapi.com}
+    # O SIGTERM do "docker stop" vai só para o processo do Celery (e não para as tasks),
+    # que faz o desligamento gracioso: para de pegar tasks e termina as que estão rodando.
+    DUMB_INIT_SETSID: "0"
+  command: celery worker -q default
+  # Tempo que o Docker espera o desligamento gracioso antes de forçar (SIGKILL)
+  stop_grace_period: 10m
+  # Mesmas pastas da Máquina 1 (em produção: compartilhamento de rede, ex. NFS)
+  volumes:
+    - ../airflow-scheduler/dags:/opt/airflow/dags:ro
+    - ../airflow-scheduler/plugins:/opt/airflow/plugins:ro
+    - ../airflow-scheduler/logs:/opt/airflow/logs
+  healthcheck:
+    test:
+      - "CMD-SHELL"
+      - 'celery --app airflow.providers.celery.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}"'
+    interval: 30s
+    timeout: 10s
+    retries: 5
+    start_period: 30s
+  restart: unless-stopped
+
+services:
+  airflow-worker-1:
+    <<: *worker-common
+    container_name: calango-worker-1
+    hostname: worker-1
+    networks:
+      scheduler-net:
+        aliases: [worker-1]   # o webserver busca o log ao vivo em worker-1:8793
+
+  airflow-worker-2:
+    <<: *worker-common
+    container_name: calango-worker-2
+    hostname: worker-2
+    networks:
+      scheduler-net:
+        aliases: [worker-2]
+
+  airflow-worker-3:
+    <<: *worker-common
+    container_name: calango-worker-3
+    hostname: worker-3
+    networks:
+      scheduler-net:
+        aliases: [worker-3]
+
+networks:
+  scheduler-net:
+    external: true
+    name: calango-airflow-net

@@ -1,0 +1,5 @@
+$ docker compose -f docker-compose-workers.yaml ps
+NAME                IMAGE                              COMMAND                  SERVICE             CREATED             STATUS                    PORTS
+calango-worker-1    apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker-1    51 seconds ago      Up 50 seconds (healthy)   8080/tcp
+calango-worker-2    apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker-2    51 seconds ago      Up 50 seconds (healthy)   8080/tcp
+calango-worker-3    apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker-3    51 seconds ago      Up 50 seconds (healthy)   8080/tcp

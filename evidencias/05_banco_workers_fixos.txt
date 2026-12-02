@@ -1,0 +1,24 @@
+$ psql calango_dw: controle_coletas + contagem por tabela (horário de Brasília)
+                run_id                | entidade  | qtd_registros |  worker  |  inicio  |   fim    
+--------------------------------------+-----------+---------------+----------+----------+----------
+ pico_20261126T190328_1               | carrinhos |             7 | worker-3 | 19:03:31 | 19:03:52
+ pico_20261126T190328_1               | produtos  |            20 | worker-3 | 19:03:31 | 19:03:52
+ pico_20261126T190328_1               | usuarios  |            10 | worker-1 | 19:03:31 | 19:03:52
+ scheduled__2026-11-26T21:00:00+00:00 | carrinhos |             7 | worker-2 | 19:03:31 | 19:03:52
+ scheduled__2026-11-26T21:00:00+00:00 | produtos  |            20 | worker-2 | 19:03:31 | 19:03:52
+ scheduled__2026-11-26T21:00:00+00:00 | usuarios  |            10 | worker-1 | 19:03:31 | 19:03:52
+(6 rows)
+
+     tabela     | count 
+----------------+-------
+ usuarios       |    20
+ produtos       |    40
+ carrinhos      |    14
+ carrinho_itens |    28
+(4 rows)
+
+ usuarios_com_senha_gravada 
+----------------------------
+                          0
+(1 row)
+

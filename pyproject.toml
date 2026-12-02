@@ -1,0 +1,34 @@
+[project]
+name = "calango-airflow-distribuido"
+version = "1.0.0"
+description = "Captura paralela do marketplace com Airflow distribuído (CeleryExecutor) e escala automática de workers"
+requires-python = ">=3.11"
+
+# Padrão de código: ruff check . / ruff format .
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["airflow-scheduler/dags", "airflow-workers/autoscaler", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "D", "ANN", "RUF", "AIR"]
+ignore = [
+    "D105", "D107", "D202",
+    "ANN401",
+    "RUF001", "RUF002", "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D", "ANN"]
+"airflow-scheduler/dags/*_dag.py" = ["D415"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.isort]
+known-first-party = ["calango", "politica"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["airflow-scheduler/dags", "airflow-workers/autoscaler"]
+addopts = "-q"

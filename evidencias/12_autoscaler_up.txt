@@ -1,0 +1,10 @@
+$ docker compose -f docker-compose-workers-dynamic.yaml --profile autoscale up -d --build autoscaler
+ Container calango-workers-autoscaler-1  Creating
+ Container calango-workers-autoscaler-1  Created
+ Container calango-workers-autoscaler-1  Starting
+ Container calango-workers-autoscaler-1  Started
+
+$ docker compose -f docker-compose-workers-dynamic.yaml --profile autoscale ps
+NAME                               IMAGE                              COMMAND                  SERVICE             CREATED                  STATUS                   PORTS
+calango-workers-airflow-worker-1   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      3 minutes ago            Up 3 minutes (healthy)   8080/tcp
+calango-workers-autoscaler-1       calango/autoscaler:1.0             "python autoscaler.py"   autoscaler          Less than a second ago   Up Less than a second    

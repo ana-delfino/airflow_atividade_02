@@ -1,0 +1,236 @@
+# =============================================================================
+# Calango Investimentos - AIRFLOW DISTRIBUÍDO - MÁQUINA 1 (nó central)
+# =============================================================================
+# Tudo o que é CENTRAL. As tasks NÃO rodam aqui: quem executa são os workers
+# Celery (pasta ../airflow-workers).
+#
+#   Serviço            Papel                                           Acesso (host)
+#   -----------------  ----------------------------------------------  -----------------------
+#   postgres           Banco de METADADOS do Airflow                   localhost:${META_DB_PORT}
+#   postgres_dw        Banco da Calango, onde o pipeline grava os dados localhost:${DW_PORT}
+#   redis              Broker: a FILA de tasks do Celery               localhost:${REDIS_PORT}
+#   airflow-init       Migra o banco, cria usuário e connection (1x)   -
+#   airflow-webserver  UI do Airflow                                   http://localhost:${AIRFLOW_WEB_PORT}
+#   airflow-scheduler  Agenda as tasks e as publica na fila            -
+#   airflow-triggerer  Tasks deferrable                                -
+#   airflow-flower     Painel dos workers Celery                       http://localhost:${FLOWER_PORT}
+#   redis-commander    Mostra a fila de tasks dentro do Redis          http://localhost:${REDIS_COMMANDER_PORT}
+#
+# Caminho de uma task:
+#   scheduler --publica--> redis --worker pega--> worker executa --grava--> postgres_dw
+#   worker --estado da task--> postgres (metadados) <--lê-- webserver / autoscaler
+#
+# Uso (dentro de airflow-scheduler/):
+#   docker compose -f docker-compose-scheduler.yaml up -d
+#   docker compose -f docker-compose-scheduler.yaml ps
+#   docker compose -f docker-compose-scheduler.yaml down        # mantém os dados
+#   docker compose -f docker-compose-scheduler.yaml down -v     # APAGA os bancos
+# =============================================================================
+
+name: calango-scheduler
+
+x-airflow-common: &airflow-common
+  image: ${AIRFLOW_IMAGE:-apache/airflow}:${AIRFLOW_VERSION:-2.10.5-python3.11}
+  user: "${AIRFLOW_UID:-50000}:0"
+  env_file:
+    - .env
+  environment: &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+    AIRFLOW__CELERY__BROKER_URL: redis://redis:6379/0
+    AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres:5432/airflow
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DEFAULT_TIMEZONE: America/Sao_Paulo
+    AIRFLOW__WEBSERVER__DEFAULT_UI_TIMEZONE: America/Sao_Paulo
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    # Permite disparar DAGs pela API REST (script de simulação do pico)
+    AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session
+    # 2 processos gunicorn em vez de 4: economiza ~600 MB para caber 5 workers no Docker Desktop
+    AIRFLOW__WEBSERVER__WORKERS: "2"
+    FAKESTORE_API_URL: ${FAKESTORE_API_URL:-https://fakestoreapi.com}
+  # Os workers montam ESTAS MESMAS pastas (em produção: compartilhamento de rede, ex. NFS)
+  volumes:
+    - ./dags:/opt/airflow/dags:ro
+    - ./plugins:/opt/airflow/plugins:ro
+    - ./logs:/opt/airflow/logs
+  networks:
+    - airflow-net
+  depends_on: &airflow-common-depends-on
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:${POSTGRES_VERSION:-16}
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    ports:
+      - "${META_DB_PORT:-5434}:5432"
+    volumes:
+      - postgres-meta-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 10s
+      retries: 5
+      start_period: 5s
+    networks:
+      - airflow-net
+    restart: unless-stopped
+
+  # Nova estrutura de armazenamento (substitui as camadas em arquivo do MVP).
+  # As tabelas são criadas pelo sql/init_dw.sql na primeira inicialização do volume.
+  postgres_dw:
+    image: postgres:${POSTGRES_VERSION:-16}
+    environment:
+      POSTGRES_USER: ${DW_USER:-calango}
+      POSTGRES_PASSWORD: ${DW_PASSWORD:-senha_dw_local}
+      POSTGRES_DB: ${DW_DB:-calango_dw}
+    ports:
+      - "${DW_PORT:-5455}:5432"
+    volumes:
+      - postgres-dw-data:/var/lib/postgresql/data
+      - ./sql/init_dw.sql:/docker-entrypoint-initdb.d/01_init_dw.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      retries: 5
+      start_period: 5s
+    networks:
+      - airflow-net
+    restart: unless-stopped
+
+  redis:
+    image: redis:${REDIS_VERSION:-7.2}
+    ports:
+      - "${REDIS_PORT:-6380}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 5
+      start_period: 5s
+    networks:
+      - airflow-net
+    restart: unless-stopped
+
+  # Tela para ver a fila "default" (tasks esperando) e "unacked" (em execução)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    environment:
+      REDIS_HOSTS: "local:redis:6379"
+    ports:
+      - "${REDIS_COMMANDER_PORT:-8082}:8081"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - airflow-net
+    restart: unless-stopped
+
+  airflow-init:
+    <<: *airflow-common
+    entrypoint: /bin/bash
+    environment:
+      <<: *airflow-common-env
+      _DW_USER: ${DW_USER:-calango}
+      _DW_PASSWORD: ${DW_PASSWORD:-senha_dw_local}
+      _DW_DB: ${DW_DB:-calango_dw}
+    command:
+      - -c
+      - |
+        set -e
+        airflow db migrate
+        airflow users create \
+          --username "$${_AIRFLOW_WWW_USER_USERNAME:-admin}" --password "$${_AIRFLOW_WWW_USER_PASSWORD:-admin}" \
+          --firstname Admin --lastname Calango --role Admin --email admin@calango.local || true
+        # Connection para o banco da Calango (senha criptografada com a Fernet key)
+        airflow connections delete postgres_dw || true
+        airflow connections add postgres_dw \
+          --conn-type postgres --conn-host postgres_dw --conn-port 5432 \
+          --conn-schema "$${_DW_DB}" --conn-login "$${_DW_USER}" --conn-password "$${_DW_PASSWORD}"
+        echo "Inicializacao concluida."
+    depends_on:
+      <<: *airflow-common-depends-on
+      postgres_dw:
+        condition: service_healthy
+    restart: "no"
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "${AIRFLOW_WEB_PORT:-8088}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8974/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  airflow-triggerer:
+    <<: *airflow-common
+    command: triggerer
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type TriggererJob --hostname "$${HOSTNAME}"']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Lista os workers conectados (Online/Offline). Workers removidos continuam
+  # aparecendo como Offline até o Flower ser reiniciado.
+  airflow-flower:
+    <<: *airflow-common
+    command: celery flower
+    ports:
+      - "${FLOWER_PORT:-5556}:5555"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:5555/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  postgres-meta-data:
+  postgres-dw-data:
+
+# Nome fixo: os workers (outro projeto compose) entram nesta rede.
+networks:
+  airflow-net:
+    name: calango-airflow-net
+    driver: bridge

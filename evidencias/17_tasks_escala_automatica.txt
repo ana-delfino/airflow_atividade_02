@@ -1,0 +1,29 @@
+$ psql airflow: tasks do teste de escala automática (pico 19:56, cauda 19:57, agendada 20:00)
+                run_id                | estado_execucao | tasks | sucesso | max_tentativa 
+--------------------------------------+-----------------+-------+---------+---------------
+ pico_20261126T195623_1               | success         |     4 |       4 |             1
+ pico_20261126T195623_2               | success         |     4 |       4 |             1
+ pico_20261126T195623_3               | success         |     4 |       4 |             1
+ pico_20261126T195623_4               | success         |     4 |       4 |             1
+ pico_20261126T195623_5               | success         |     4 |       4 |             1
+ pico_20261126T195743_1               | success         |     4 |       4 |             1
+ scheduled__2026-11-26T22:00:00+00:00 | success         |     4 |       4 |             1
+(7 rows)
+
+    worker    | tasks | estados | max_tentativa 
+--------------+-------+---------+---------------
+ 3c183912a0a2 |     4 | success |             1
+ 425111efa818 |     3 | success |             1
+ 571e314421f0 |     7 | success |             1
+ cedae4ee2fb1 |     5 | success |             1
+ fe437b807367 |     5 | success |             1
+(5 rows)
+
+         run_id         |      task_id      |  state  | try_number |  inicio  |   fim    
+------------------------+-------------------+---------+------------+----------+----------
+ pico_20261126T195623_4 | capturar_produtos | success |          1 | 19:57:17 | 19:57:44
+ pico_20261126T195623_5 | capturar_usuarios | success |          1 | 19:57:18 | 19:57:44
+ pico_20261126T195743_1 | capturar_produtos | success |          1 | 19:57:52 | 20:00:23
+ pico_20261126T195623_4 | conferir_carga    | success |          1 | 19:57:52 | 19:57:53
+(4 rows)
+

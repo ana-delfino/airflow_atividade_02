@@ -1,0 +1,98 @@
+# =============================================================================
+# Calango - AIRFLOW DISTRIBUÍDO - MÁQUINA 2 - WORKERS DINÂMICOS + AUTOSCALER
+# =============================================================================
+# Um único serviço de worker, replicado com --scale (sem container_name/hostname
+# fixos: no Flower cada worker aparece como celery@<id do container>).
+#
+# Uso MANUAL (dentro de airflow-workers/):
+#   docker compose -f docker-compose-workers-dynamic.yaml up -d --scale airflow-worker=5
+#   docker compose -f docker-compose-workers-dynamic.yaml up -d --no-recreate --scale airflow-worker=2
+#   docker compose -f docker-compose-workers-dynamic.yaml ps
+#
+# Uso AUTOMÁTICO (o autoscaler decide entre AUTOSCALER_MIN_WORKERS e AUTOSCALER_MAX_WORKERS):
+#   docker compose -f docker-compose-workers-dynamic.yaml --profile autoscale up -d --build autoscaler
+#   (informe o serviço "autoscaler": um "up" sem --scale voltaria o airflow-worker para 1 réplica)
+#   docker compose -f docker-compose-workers-dynamic.yaml logs -f autoscaler
+#   (rode a partir desta pasta: o autoscaler monta esta pasta no mesmo caminho do host, via $PWD)
+#
+# Derrubar tudo:
+#   docker compose -f docker-compose-workers-dynamic.yaml --profile autoscale down
+#
+# ATENÇÃO: mesmo projeto (calango-workers) do docker-compose-workers.yaml.
+# =============================================================================
+
+name: calango-workers
+
+services:
+  airflow-worker:
+    image: ${AIRFLOW_IMAGE:-apache/airflow}:${AIRFLOW_VERSION:-2.10.5-python3.11}
+    user: "${AIRFLOW_UID:-50000}:0"
+    env_file:
+      - .env
+    environment:
+      AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@${META_DB_HOST:-postgres}:${META_DB_PORT:-5432}/airflow
+      AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@${META_DB_HOST:-postgres}:${META_DB_PORT:-5432}/airflow
+      AIRFLOW__CELERY__BROKER_URL: redis://${REDIS_HOST:-redis}:${REDIS_PORT:-6379}/0
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: America/Sao_Paulo
+      # Quantas tasks cada worker executa ao mesmo tempo
+      AIRFLOW__CELERY__WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+      FAKESTORE_API_URL: ${FAKESTORE_API_URL:-https://fakestoreapi.com}
+      # Desligamento gracioso: o SIGTERM vai só para o Celery, que para de pegar tasks
+      # novas e espera as que estão rodando terminarem. Sem isto (padrão da imagem),
+      # o sinal chega também às tasks e elas falham com "Task received SIGTERM signal".
+      DUMB_INIT_SETSID: "0"
+    command: celery worker -q default
+    # Quanto o Docker espera o desligamento gracioso antes de forçar (SIGKILL).
+    # Deve ser maior que a task mais longa (execution_timeout da DAG = 15 min).
+    stop_grace_period: 20m
+    volumes:
+      - ../airflow-scheduler/dags:/opt/airflow/dags:ro
+      - ../airflow-scheduler/plugins:/opt/airflow/plugins:ro
+      - ../airflow-scheduler/logs:/opt/airflow/logs
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - 'celery --app airflow.providers.celery.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}"'
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - scheduler-net
+
+  # ---------------------------------------------------------------------------
+  # AUTOSCALER - mede a demanda no banco de metadados e ajusta o --scale
+  # ---------------------------------------------------------------------------
+  # Só sobe com --profile autoscale. Usa o Docker do host (docker.sock) para rodar
+  # o mesmo "docker compose up --scale" que faríamos à mão.
+  autoscaler:
+    profiles: ["autoscale"]
+    build: ./autoscaler
+    image: calango/autoscaler:1.0
+    environment:
+      META_DB_DSN: postgresql://airflow:airflow@${META_DB_HOST:-postgres}:${META_DB_PORT:-5432}/airflow
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+      MIN_WORKERS: ${AUTOSCALER_MIN_WORKERS:-1}
+      MAX_WORKERS: ${AUTOSCALER_MAX_WORKERS:-5}
+      INTERVALO_S: ${AUTOSCALER_INTERVALO_S:-10}
+      JANELA_REDUCAO_S: ${AUTOSCALER_JANELA_REDUCAO_S:-60}
+      COMPOSE_DIR: ${PWD}
+      COMPOSE_FILE_NAME: docker-compose-workers-dynamic.yaml
+      COMPOSE_PROJECT: calango-workers
+      WORKER_SERVICE: airflow-worker
+      TZ: America/Sao_Paulo
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Mesmo caminho do host: o docker compose resolve "../airflow-scheduler/dags" a partir dele
+      - ${PWD}:${PWD}:ro
+    restart: unless-stopped
+    networks:
+      - scheduler-net
+
+networks:
+  scheduler-net:
+    external: true
+    name: calango-airflow-net

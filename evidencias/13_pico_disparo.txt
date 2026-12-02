@@ -1,0 +1,7 @@
+19:56:23 disparando 5 execuções simultâneas (20 s por captura, lote pico_20261126T195623)
+  pico_20261126T195623_3 -> HTTP 200
+  pico_20261126T195623_2 -> HTTP 200
+  pico_20261126T195623_1 -> HTTP 200
+  pico_20261126T195623_4 -> HTTP 200
+  pico_20261126T195623_5 -> HTTP 200
+19:56:24 5 execuções criadas = 15 capturas de 20s na fila
