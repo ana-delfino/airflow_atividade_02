@@ -1,0 +1,5 @@
+03/12/2026 08:55:59 airflow_atividade_02/airflow-workers $ ../scripts/simular_pico.sh 1 20
+08:56:00 disparando 1 execuções simultâneas (20 s por captura, lote pico_20261203T085559)
+  pico_20261203T085559_1 -> HTTP 200
+08:56:00 1 execuções criadas = 3 capturas de 20s na fila
+03/12/2026 08:56:00 airflow_atividade_02/airflow-workers $ 

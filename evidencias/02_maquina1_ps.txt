@@ -1,11 +1,12 @@
-$ docker compose -f docker-compose-scheduler.yaml ps -a
-NAME                                    IMAGE                                   COMMAND                  SERVICE             CREATED             STATUS                          PORTS
-calango-scheduler-airflow-flower-1      apache/airflow:2.10.5-python3.11        "/usr/bin/dumb-init …"   airflow-flower      2 minutes ago       Up About a minute (healthy)     8080/tcp, 0.0.0.0:5556->5555/tcp
-calango-scheduler-airflow-init-1        apache/airflow:2.10.5-python3.11        "/bin/bash -c 'set -…"   airflow-init        2 minutes ago       Exited (0) About a minute ago   
-calango-scheduler-airflow-scheduler-1   apache/airflow:2.10.5-python3.11        "/usr/bin/dumb-init …"   airflow-scheduler   2 minutes ago       Up About a minute (healthy)     8080/tcp
-calango-scheduler-airflow-triggerer-1   apache/airflow:2.10.5-python3.11        "/usr/bin/dumb-init …"   airflow-triggerer   2 minutes ago       Up About a minute (healthy)     8080/tcp
-calango-scheduler-airflow-webserver-1   apache/airflow:2.10.5-python3.11        "/usr/bin/dumb-init …"   airflow-webserver   2 minutes ago       Up About a minute (healthy)     0.0.0.0:8088->8080/tcp
-calango-scheduler-postgres-1            postgres:16                             "docker-entrypoint.s…"   postgres            2 minutes ago       Up 2 minutes (healthy)          0.0.0.0:5434->5432/tcp
-calango-scheduler-postgres_dw-1         postgres:16                             "docker-entrypoint.s…"   postgres_dw         2 minutes ago       Up 2 minutes (healthy)          0.0.0.0:5455->5432/tcp
-calango-scheduler-redis-1               redis:7.2                               "docker-entrypoint.s…"   redis               2 minutes ago       Up 2 minutes (healthy)          0.0.0.0:6380->6379/tcp
-calango-scheduler-redis-commander-1     rediscommander/redis-commander:latest   "/usr/bin/dumb-init …"   redis-commander     2 minutes ago       Up 2 minutes (healthy)          0.0.0.0:8082->8081/tcp
+03/12/2026 08:54:22 airflow_atividade_02/airflow-scheduler $ docker compose -f docker-compose-scheduler.yaml ps -a
+NAME                                    IMAGE                                   COMMAND                  SERVICE             CREATED              STATUS                        PORTS
+calango-scheduler-airflow-flower-1      apache/airflow:2.10.5-python3.11        "/usr/bin/dumb-init …"   airflow-flower      About a minute ago   Up 58 seconds (healthy)       8080/tcp, 0.0.0.0:5556->5555/tcp
+calango-scheduler-airflow-init-1        apache/airflow:2.10.5-python3.11        "/bin/bash -c 'set -…"   airflow-init        About a minute ago   Exited (0) 59 seconds ago     
+calango-scheduler-airflow-scheduler-1   apache/airflow:2.10.5-python3.11        "/usr/bin/dumb-init …"   airflow-scheduler   About a minute ago   Up 59 seconds (healthy)       8080/tcp
+calango-scheduler-airflow-triggerer-1   apache/airflow:2.10.5-python3.11        "/usr/bin/dumb-init …"   airflow-triggerer   About a minute ago   Up 58 seconds (healthy)       8080/tcp
+calango-scheduler-airflow-webserver-1   apache/airflow:2.10.5-python3.11        "/usr/bin/dumb-init …"   airflow-webserver   About a minute ago   Up 58 seconds (healthy)       0.0.0.0:8088->8080/tcp
+calango-scheduler-postgres-1            postgres:16                             "docker-entrypoint.s…"   postgres            About a minute ago   Up About a minute (healthy)   0.0.0.0:5434->5432/tcp
+calango-scheduler-postgres_dw-1         postgres:16                             "docker-entrypoint.s…"   postgres_dw         About a minute ago   Up About a minute (healthy)   0.0.0.0:5455->5432/tcp
+calango-scheduler-redis-1               redis:7.2                               "docker-entrypoint.s…"   redis               About a minute ago   Up About a minute (healthy)   0.0.0.0:6380->6379/tcp
+calango-scheduler-redis-commander-1     rediscommander/redis-commander:latest   "/usr/bin/dumb-init …"   redis-commander     About a minute ago   Up About a minute (healthy)   0.0.0.0:8082->8081/tcp
+03/12/2026 08:54:23 airflow_atividade_02/airflow-scheduler $ 

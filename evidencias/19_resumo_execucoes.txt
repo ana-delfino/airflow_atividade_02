@@ -1,0 +1,50 @@
+03/12/2026 09:25:39 airflow_atividade_02/airflow-workers $ docker exec -i calango-scheduler-postgres-1 psql -q -U airflow -d airflow -v desde='2026-12-03 08:50-03' < ../scripts/sql/resumo_execucoes.sql
+# comando iniciado às 09:25:40
+                run_id                | estado_execucao | tasks | sucesso | max_tentativa 
+--------------------------------------+-----------------+-------+---------+---------------
+ pico_20261203T085559_1               | success         |     4 |       4 |             1
+ pico_20261203T085920_1               | success         |     4 |       4 |             1
+ pico_20261203T085920_2               | success         |     4 |       4 |             1
+ pico_20261203T085920_3               | success         |     4 |       4 |             1
+ pico_20261203T090151_1               | success         |     4 |       4 |             1
+ pico_20261203T090151_2               | success         |     4 |       4 |             1
+ pico_20261203T090151_3               | success         |     4 |       4 |             1
+ pico_20261203T091705_1               | success         |     4 |       4 |             1
+ pico_20261203T091705_2               | success         |     4 |       4 |             1
+ pico_20261203T091705_3               | success         |     4 |       4 |             1
+ pico_20261203T091705_4               | success         |     4 |       4 |             1
+ pico_20261203T091705_5               | success         |     4 |       4 |             1
+ pico_20261203T092030_1               | success         |     4 |       4 |             1
+ pico_20261203T092030_2               | success         |     4 |       4 |             1
+ pico_20261203T092030_3               | success         |     4 |       4 |             1
+ pico_20261203T092030_4               | success         |     4 |       4 |             1
+ pico_20261203T092030_5               | success         |     4 |       4 |             1
+ pico_20261203T092119_1               | success         |     4 |       4 |             1
+ scheduled__2026-12-03T10:00:00+00:00 | success         |     4 |       4 |             1
+ scheduled__2026-12-03T11:00:00+00:00 | success         |     4 |       4 |             1
+(20 rows)
+
+    worker    | tasks | estados | max_tentativa 
+--------------+-------+---------+---------------
+ 1294bd52370a |     2 | success |             1
+ 1a499caf6a7e |     9 | success |             1
+ 1b23923d9456 |     5 | success |             1
+ 330aea86bbf0 |     3 | success |             1
+ 4119441fe6dd |     2 | success |             1
+ 488a359918f9 |     1 | success |             1
+ 4be74ed2d70d |     3 | success |             1
+ 5b278953fc70 |     5 | success |             1
+ 5ec13cabd156 |     1 | success |             1
+ 615c19e9620b |     2 | success |             1
+ 8e0f6cf93ab6 |     5 | success |             1
+ 8f03648a1c65 |    20 | success |             1
+ 9a8a825468c7 |     2 | success |             1
+ a7a0506addca |     4 | success |             1
+ dc76c98341e2 |     5 | success |             1
+ ed229eed5c1e |     3 | success |             1
+ worker-1     |     3 | success |             1
+ worker-2     |     3 | success |             1
+ worker-3     |     2 | success |             1
+(19 rows)
+
+03/12/2026 09:25:40 airflow_atividade_02/airflow-workers $ 

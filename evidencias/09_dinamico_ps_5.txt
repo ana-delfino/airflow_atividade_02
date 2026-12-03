@@ -1,0 +1,8 @@
+03/12/2026 08:58:56 airflow_atividade_02/airflow-workers $ docker compose -f docker-compose-workers-dynamic.yaml ps
+NAME                               IMAGE                              COMMAND                  SERVICE             CREATED              STATUS                        PORTS
+calango-workers-airflow-worker-1   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      About a minute ago   Up About a minute (healthy)   8080/tcp
+calango-workers-airflow-worker-2   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      About a minute ago   Up About a minute (healthy)   8080/tcp
+calango-workers-airflow-worker-3   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      About a minute ago   Up About a minute (healthy)   8080/tcp
+calango-workers-airflow-worker-4   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      About a minute ago   Up About a minute (healthy)   8080/tcp
+calango-workers-airflow-worker-5   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      About a minute ago   Up About a minute (healthy)   8080/tcp
+03/12/2026 08:58:58 airflow_atividade_02/airflow-workers $ 

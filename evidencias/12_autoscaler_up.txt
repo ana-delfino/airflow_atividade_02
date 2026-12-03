@@ -1,10 +1,18 @@
-$ docker compose -f docker-compose-workers-dynamic.yaml --profile autoscale up -d --build autoscaler
+03/12/2026 09:03:11 airflow_atividade_02/airflow-workers $ docker compose --progress plain -f docker-compose-workers-dynamic.yaml --profile autoscale up -d --build autoscaler 2>&1 | tail -15
+# comando iniciado às 09:03:11
+#11 [autoscaler stage-1 4/6] RUN pip install --no-cache-dir psycopg2-binary==2.9.10
+#11 CACHED
+
+#12 [autoscaler stage-1 6/6] COPY politica.py autoscaler.py ./
+#12 CACHED
+
+#13 [autoscaler] exporting to image
+#13 exporting layers done
+#13 writing image sha256:51ef934fbf50aff551cb5c45300410edcb4b42da494b6555138e22d45d01593f done
+#13 naming to docker.io/calango/autoscaler:1.0 done
+#13 DONE 0.0s
  Container calango-workers-autoscaler-1  Creating
  Container calango-workers-autoscaler-1  Created
  Container calango-workers-autoscaler-1  Starting
  Container calango-workers-autoscaler-1  Started
-
-$ docker compose -f docker-compose-workers-dynamic.yaml --profile autoscale ps
-NAME                               IMAGE                              COMMAND                  SERVICE             CREATED                  STATUS                   PORTS
-calango-workers-airflow-worker-1   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      3 minutes ago            Up 3 minutes (healthy)   8080/tcp
-calango-workers-autoscaler-1       calango/autoscaler:1.0             "python autoscaler.py"   autoscaler          Less than a second ago   Up Less than a second    
+03/12/2026 09:15:31 airflow_atividade_02/airflow-workers $ 

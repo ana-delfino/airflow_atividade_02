@@ -1,0 +1,15 @@
+03/12/2026 08:57:31 airflow_atividade_02/airflow-workers $ docker compose --progress plain -f docker-compose-workers.yaml down; docker ps -a --filter name=calango-worker
+ Container calango-worker-2  Stopping
+ Container calango-worker-1  Stopping
+ Container calango-worker-3  Stopping
+ Container calango-worker-3  Stopped
+ Container calango-worker-3  Removing
+ Container calango-worker-1  Stopped
+ Container calango-worker-1  Removing
+ Container calango-worker-2  Stopped
+ Container calango-worker-2  Removing
+ Container calango-worker-3  Removed
+ Container calango-worker-1  Removed
+ Container calango-worker-2  Removed
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+03/12/2026 08:57:35 airflow_atividade_02/airflow-workers $ 

@@ -1,10 +1,26 @@
-# 19:06:50 com tasks em execução nos 5 workers:
-$ docker compose -f docker-compose-workers-dynamic.yaml up -d --scale airflow-worker=2
- Container calango-workers-airflow-worker-1  Running
- Container calango-workers-airflow-worker-3  Running
-# 19:07:23 comando terminou (esperou as tasks dos workers removidos)
+03/12/2026 09:01:50 airflow_atividade_02/airflow-workers $ ../scripts/simular_pico.sh 3 30
+# comando iniciado às 09:01:51
+09:01:51 disparando 3 execuções simultâneas (30 s por captura, lote pico_20261203T090151)
+  pico_20261203T090151_2 -> HTTP 200
+  pico_20261203T090151_3 -> HTTP 200
+  pico_20261203T090151_1 -> HTTP 200
+09:01:51 3 execuções criadas = 9 capturas de 30s na fila
+03/12/2026 09:01:51 airflow_atividade_02/airflow-workers $ docker exec -i calango-scheduler-postgres-1 psql -q -U airflow -d airflow < ../scripts/sql/tasks_rodando.sql
+# comando iniciado às 09:01:57
+    worker    | tasks_rodando |                                          tasks                                           
+--------------+---------------+------------------------------------------------------------------------------------------
+ 1294bd52370a |             2 | capturar_produtos (pico_20261203T090151_1), capturar_usuarios (pico_20261203T090151_2)
+ 1a499caf6a7e |             2 | capturar_carrinhos (pico_20261203T090151_1), capturar_carrinhos (pico_20261203T090151_3)
+ 4119441fe6dd |             2 | capturar_carrinhos (pico_20261203T090151_2), capturar_usuarios (pico_20261203T090151_3)
+ 488a359918f9 |             1 | capturar_produtos (pico_20261203T090151_3)
+ 8f03648a1c65 |             2 | capturar_usuarios (pico_20261203T090151_1), capturar_produtos (pico_20261203T090151_2)
+(5 rows)
 
-$ docker compose -f docker-compose-workers-dynamic.yaml ps
-NAME                               IMAGE                              COMMAND                  SERVICE             CREATED              STATUS                        PORTS
-calango-workers-airflow-worker-1   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      About a minute ago   Up About a minute (healthy)   8080/tcp
-calango-workers-airflow-worker-3   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      About a minute ago   Up About a minute (healthy)   8080/tcp
+03/12/2026 09:01:57 airflow_atividade_02/airflow-workers $ docker compose --progress plain -f docker-compose-workers-dynamic.yaml up -d --scale airflow-worker=2; docker compose -f docker-compose-workers-dynamic.yaml ps
+# comando iniciado às 09:02:00
+ Container calango-workers-airflow-worker-1  Running
+ Container calango-workers-airflow-worker-2  Running
+NAME                               IMAGE                              COMMAND                  SERVICE             CREATED             STATUS                   PORTS
+calango-workers-airflow-worker-1   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      4 minutes ago       Up 4 minutes (healthy)   8080/tcp
+calango-workers-airflow-worker-2   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      4 minutes ago       Up 4 minutes (healthy)   8080/tcp
+03/12/2026 09:02:28 airflow_atividade_02/airflow-workers $ 

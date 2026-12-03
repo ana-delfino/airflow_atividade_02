@@ -9,7 +9,7 @@ nova estrutura. O Airflow roda **distribuído** com o **CeleryExecutor**: worker
 dinâmicos (`--scale`) e um **autoscaler** que acompanha a demanda entre **1 e 5 workers** sem
 interromper tasks em execução.
 
-> Evidências (saídas de terminal e prints das UIs) estão na seção
+> Evidências (prints do terminal e das interfaces, com as saídas completas em texto) estão na seção
 > [Execução e evidências](#execução-e-evidências) e na pasta [evidencias/](evidencias/).
 > O relatório em PDF é gerado a partir deste README: [relatorio/relatorio_atividade_02.pdf](relatorio/relatorio_atividade_02.pdf).
 
@@ -229,51 +229,48 @@ a task falhar com `Task received SIGTERM signal`. Duas proteções, uma por cima
 
 ## Execução e evidências
 
-Executado em 26/11/2026 num MacBook (Docker Desktop 24.0.5, Compose v2.20, 8 GB e 5 CPUs para o Docker).
-As saídas completas estão em [evidencias/](evidencias/) e os prints em [evidencias/img/](evidencias/img/).
+Roteiro executado do zero em **03/12/2026, das 08:52 às 09:26**, num MacBook (Docker Desktop 24.0.5,
+Compose v2.20, 8 GB e 5 CPUs para o Docker). Antes de começar, os dois ambientes foram derrubados com
+os volumes (`down -v`), então os bancos foram criados vazios.
+
+**Como ler os prints do terminal.** Todos são capturas da janela real do Terminal do macOS, com os
+comandos rodando na hora. O prompt mostra **data e hora** (`03/12/2026 08:52:54`); a partir do passo 5,
+cada comando também imprime `# comando iniciado às HH:MM:SS`. A saída completa de cada print está em
+texto na pasta [evidencias/](evidencias/), com o mesmo número. As consultas SQL usadas estão em
+[scripts/sql/](scripts/sql/), para quem quiser rodar de novo.
 
 ### 1. Carregamento dos serviços: Máquina 1
 
-```bash
-cd airflow-scheduler
-docker compose -f docker-compose-scheduler.yaml up -d
-docker compose -f docker-compose-scheduler.yaml ps -a
-```
+Banco de metadados, banco `calango_dw`, Redis, Redis Commander, `airflow-init`, scheduler, triggerer,
+webserver e Flower, subindo na ordem das dependências (`grep -v Waiting` só tira as linhas de espera
+para caber na tela):
 
-```
-NAME                                      STATUS
-calango-scheduler-airflow-flower-1        Up About a minute (healthy)
-calango-scheduler-airflow-init-1          Exited (0) About a minute ago
-calango-scheduler-airflow-scheduler-1     Up About a minute (healthy)
-calango-scheduler-airflow-triggerer-1     Up About a minute (healthy)
-calango-scheduler-airflow-webserver-1     Up About a minute (healthy)
-calango-scheduler-postgres-1              Up 2 minutes (healthy)
-calango-scheduler-postgres_dw-1           Up 2 minutes (healthy)
-calango-scheduler-redis-1                 Up 2 minutes (healthy)
-calango-scheduler-redis-commander-1       Up 2 minutes (healthy)
-```
+![Máquina 1: docker compose up](evidencias/img/term_01_maquina1_up.png)
 
-O `airflow-init` termina com `Exited (0)` (migrou o banco, criou o usuário e a connection
-`postgres_dw`). Saídas: [01_maquina1_up.txt](evidencias/01_maquina1_up.txt), [02_maquina1_ps.txt](evidencias/02_maquina1_ps.txt).
+Um minuto depois, todos `healthy`. O `airflow-init` termina com `Exited (0)`: ele migrou o banco,
+criou o usuário `admin` e a connection `postgres_dw`.
+
+![Máquina 1: docker compose ps](evidencias/img/term_02_maquina1_ps.png)
+
+A DAG aparece no Airflow, ainda pausada:
 
 ![DAG na lista do Airflow](evidencias/img/01_airflow_dags.png)
 
 ### 2. Carregamento dos serviços: Máquina 2 com 3 workers fixos
 
-```bash
-cd airflow-workers
-docker compose -f docker-compose-workers.yaml up -d
-docker compose -f docker-compose-workers.yaml ps
-```
+O [docker-compose-workers.yaml](airflow-workers/docker-compose-workers.yaml) declara 3 serviços
+(`airflow-worker-1..3`) com `hostname` fixo `worker-N`, entrando na rede da Máquina 1:
 
-```
-NAME                STATUS
-calango-worker-1    Up 50 seconds (healthy)
-calango-worker-2    Up 50 seconds (healthy)
-calango-worker-3    Up 50 seconds (healthy)
-```
+![3 workers fixos: up](evidencias/img/term_03_workers_fixos_up.png)
 
-**Flower com os 3 workers ativos:**
+![3 workers fixos: ps](evidencias/img/term_04_workers_fixos_ps.png)
+
+Uma execução disparada pela API REST (o script também despausa a DAG, o que cria a execução agendada
+da hora):
+
+![Disparo de uma execução](evidencias/img/term_05_disparo_workers_fixos.png)
+
+**Flower com os 3 workers ativos**, cada um rodando 2 tasks (as 6 capturas das 2 execuções):
 
 ![Flower com 3 workers](evidencias/img/03_flower_3_workers.png)
 
@@ -281,210 +278,151 @@ calango-worker-3    Up 50 seconds (healthy)
 
 ![Graph com workers fixos](evidencias/img/02_graph_workers_fixos.png)
 
-O log da task mostra o worker que a executou, a chamada à API, os 20 s de processamento e o XCom pequeno:
+O log da task mostra o worker que a executou (`worker-3`), a chamada à API, os 20 s de processamento
+e o XCom pequeno que ela devolve:
 
 ![Log de capturar_usuarios](evidencias/img/04_log_task_worker.png)
 
-No banco, as 3 capturas de cada execução **começaram no mesmo segundo, em workers diferentes**, e
-nenhuma senha foi gravada ([05_banco_workers_fixos.txt](evidencias/05_banco_workers_fixos.txt)):
+O mesmo resumo aparece na aba **XCom** de cada captura. Para os carrinhos, `qtd = 7`, o mesmo número
+gravado no banco:
 
-```
-                run_id                | entidade  | qtd_registros |  worker  |  inicio  |   fim
---------------------------------------+-----------+---------------+----------+----------+----------
- pico_20261126T190328_1               | carrinhos |             7 | worker-3 | 19:03:31 | 19:03:52
- pico_20261126T190328_1               | produtos  |            20 | worker-3 | 19:03:31 | 19:03:52
- pico_20261126T190328_1               | usuarios  |            10 | worker-1 | 19:03:31 | 19:03:52
- scheduled__2026-11-26T21:00:00+00:00 | carrinhos |             7 | worker-2 | 19:03:31 | 19:03:52
- scheduled__2026-11-26T21:00:00+00:00 | produtos  |            20 | worker-2 | 19:03:31 | 19:03:52
- scheduled__2026-11-26T21:00:00+00:00 | usuarios  |            10 | worker-1 | 19:03:31 | 19:03:52
+![XCom de capturar_carrinhos](evidencias/img/04b_xcom_carrinhos.png)
 
- usuarios_com_senha_gravada
-----------------------------
-                          0
-```
+No banco `calango_dw`, as 6 capturas **começaram no mesmo segundo (08:56:02), em workers diferentes**,
+e nenhuma senha foi gravada:
+
+![Banco calango_dw com workers fixos](evidencias/img/term_06_banco_workers_fixos.png)
 
 ### 3. Interromper e destruir os workers
 
-```bash
-docker compose -f docker-compose-workers.yaml down
-```
+`down` para e remove os 3 containers; o `docker ps -a` logo depois não encontra mais nenhum:
 
-```
- Container calango-worker-1  Stopping
- Container calango-worker-2  Stopping
- Container calango-worker-3  Stopping
- Container calango-worker-2  Stopped
- Container calango-worker-2  Removing
- Container calango-worker-3  Stopped
- Container calango-worker-3  Removing
- Container calango-worker-1  Stopped
- Container calango-worker-1  Removing
- Container calango-worker-1  Removed
- Container calango-worker-2  Removed
- Container calango-worker-3  Removed
-
-$ docker ps --filter name=calango-worker
-CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
-```
-
-Saída completa: [06_workers_fixos_down.txt](evidencias/06_workers_fixos_down.txt).
+![Workers fixos destruídos](evidencias/img/term_07_workers_fixos_down.png)
 
 ### 4. Workers dinâmicos: subir com 5
 
 O [docker-compose-workers-dynamic.yaml](airflow-workers/docker-compose-workers-dynamic.yaml) tem um
-único serviço `airflow-worker` (sem `container_name`/`hostname` fixos); a quantidade vem do `--scale`.
+único serviço `airflow-worker` (sem `container_name`/`hostname` fixos); a quantidade vem do `--scale`:
 
-```bash
-docker compose -f docker-compose-workers-dynamic.yaml up -d --scale airflow-worker=5
-docker compose -f docker-compose-workers-dynamic.yaml ps
-```
+![5 workers dinâmicos: up](evidencias/img/term_08_dinamico_up_5.png)
 
-```
-NAME                               STATUS
-calango-workers-airflow-worker-1   Up 47 seconds (healthy)
-calango-workers-airflow-worker-2   Up 46 seconds (healthy)
-calango-workers-airflow-worker-3   Up 47 seconds (healthy)
-calango-workers-airflow-worker-4   Up 46 seconds (healthy)
-calango-workers-airflow-worker-5   Up 45 seconds (healthy)
-```
+![5 workers dinâmicos: ps](evidencias/img/term_09_dinamico_ps_5.png)
 
-Saídas: [07_dinamico_up_5.txt](evidencias/07_dinamico_up_5.txt), [08_dinamico_ps_5.txt](evidencias/08_dinamico_ps_5.txt).
+No Flower, os 5 novos aparecem *Online* (nome = id do container) e os 3 fixos, já destruídos, *Offline*:
+
+![Flower com 5 workers](evidencias/img/05_flower_5_workers.png)
 
 ### 5. Sem derrubar os serviços, reduzir para 2
 
-Para mostrar que a redução **não derruba nada**, ela foi feita **com tasks em execução**: 3 execuções
-(9 capturas de 30 s) foram disparadas às 19:06:30 e a redução às 19:06:50.
+Para provar que a redução **não derruba nada**, ela foi feita **com tasks rodando**. Num único print:
 
-```bash
-docker compose -f docker-compose-workers-dynamic.yaml up -d --scale airflow-worker=2
-```
+1. **09:01:51**: 3 execuções disparadas (9 capturas de 30 s);
+2. **09:01:57**: a consulta ao banco mostra **9 tasks rodando, espalhadas pelos 5 workers**;
+3. **09:02:00**: `--scale airflow-worker=2`. O comando só termina às **09:02:28**: o Compose manteve
+   2 workers (sem reiniciar nada da Máquina 1 nem esses 2) e esperou os 3 removidos terminarem suas
+   tasks (*warm shutdown*).
 
-```
-# 19:06:50 com tasks em execução nos 5 workers:
- Container calango-workers-airflow-worker-1  Running
- Container calango-workers-airflow-worker-3  Running
-# 19:07:23 comando terminou (esperou as tasks dos workers removidos)
+![Redução de 5 para 2 com tasks em execução](evidencias/img/term_10_dinamico_reduz_2.png)
 
-NAME                               STATUS
-calango-workers-airflow-worker-1   Up About a minute (healthy)
-calango-workers-airflow-worker-3   Up About a minute (healthy)
-```
+Flower no mesmo momento da consulta, com os 5 workers ocupados:
 
-O Compose manteve 2 workers rodando (Máquina 1 e esses workers não foram reiniciados) e esperou 33 s
-até os 3 removidos terminarem suas tasks (*warm shutdown*). Resultado no banco de metadados
-([11_tasks_reducao_manual.txt](evidencias/11_tasks_reducao_manual.txt)): **12 de 12 tasks em `success`,
-todas na 1ª tentativa**, inclusive as que rodavam nos workers removidos (`dfffa7108096`,
-`eaa76a03df5e`, `fb8ece313392`, que terminaram às 19:07:14-15, depois da ordem de redução):
+![Flower com 5 workers ocupados](evidencias/img/05b_flower_5_workers_ocupados.png)
 
-```
-         run_id         |      task_id       |  state  | try_number |   hostname   |  inicio  |   fim
-------------------------+--------------------+---------+------------+--------------+----------+----------
- pico_20261126T190630_1 | capturar_usuarios  | success |          1 | dfffa7108096 | 19:06:39 | 19:07:15
- pico_20261126T190630_2 | capturar_usuarios  | success |          1 | dfffa7108096 | 19:06:39 | 19:07:14
- pico_20261126T190630_3 | capturar_usuarios  | success |          1 | eaa76a03df5e | 19:06:38 | 19:07:14
- pico_20261126T190630_3 | capturar_produtos  | success |          1 | eaa76a03df5e | 19:06:39 | 19:07:14
- pico_20261126T190630_2 | capturar_carrinhos | success |          1 | fb8ece313392 | 19:06:40 | 19:07:15
- pico_20261126T190630_1 | capturar_produtos  | success |          1 | fb8ece313392 | 19:06:40 | 19:07:15
- ... (as outras 6 nos 2 workers que ficaram: todas success, try_number 1)
-```
+Resultado no banco de metadados: **12 de 12 tasks em `success`, todas na 1ª tentativa**
+(`try_number = 1`). Inclusive as que rodavam nos workers removidos (`1294bd52370a`, `4119441fe6dd`,
+`488a359918f9`), que terminaram às 09:02:24, **depois** da ordem de redução:
 
-**Flower** com 5 workers (antes) e com 2 online (depois); os removidos aparecem *Offline*, todos com **Failed = 0**:
+![Tasks da redução manual](evidencias/img/term_11_tasks_reducao_manual.png)
 
-![Flower com 5 workers](evidencias/img/05_flower_5_workers.png)
+Flower depois: **2 workers online**; os removidos ficam na lista como *Offline*, todos com
+**Failed = 0**. (O Flower congela o contador *Active* de quem sai; o estado real das tasks é o do
+banco, acima.)
 
 ![Flower depois de reduzir para 2](evidencias/img/06_flower_2_workers.png)
 
 ### 6. Escala automática: simulação do pico
 
+O autoscaler sobe como um serviço a mais da Máquina 2 (perfil `autoscale`). O comando nomeia o
+serviço para não mexer na quantidade de workers que já está rodando:
+
+![Autoscaler: up](evidencias/img/term_12_autoscaler_up.png)
+
+> O build levou 12 minutos (09:03 → 09:15) só porque o acesso ao Docker Hub estava lento; todas as
+> camadas já estavam em cache (`CACHED`).
+
+Com 2 workers e nenhuma demanda, a primeira decisão dele foi **reduzir para o mínimo, 1 worker**
+(09:16:32, depois de 60 s ocioso). A partir daí, o pico:
+
 ```bash
-docker compose -f docker-compose-workers-dynamic.yaml --profile autoscale up -d --build autoscaler
 ./scripts/simular_pico.sh 5 20      # 5 execuções AO MESMO TEMPO, 20 s por captura = 15 tasks
 ./scripts/simular_pico.sh 1 150     # "cauda": 1 execução longa, para a redução acontecer com task rodando
 ```
 
-O roteiro começou com **1 worker** (o mínimo). [13_pico_disparo.txt](evidencias/13_pico_disparo.txt):
+**09:20:27, 1 worker; 09:20:30, 5 execuções simultâneas criadas:**
 
-```
-19:56:23 disparando 5 execuções simultâneas (20 s por captura, lote pico_20261126T195623)
-  pico_20261126T195623_3 -> HTTP 200
-  pico_20261126T195623_2 -> HTTP 200
-  pico_20261126T195623_1 -> HTTP 200
-  pico_20261126T195623_4 -> HTTP 200
-  pico_20261126T195623_5 -> HTTP 200
-19:56:24 5 execuções criadas = 15 capturas de 20s na fila
-```
+![Disparo do pico](evidencias/img/term_13_pico_disparo.png)
 
-**Log do autoscaler** ([16_autoscaler_log_pico.txt](evidencias/16_autoscaler_log_pico.txt), linhas repetidas omitidas; data e campo `drenando=0` omitidos para caber):
-
-```
-19:56:33 | demanda=15 queued=13 running=2 workers_ativos=1 desejado=5 acao=aumentar | demanda pede 5 workers, há 1
-19:56:36 | ESCALA+ 4 worker(s) criado(s): containers do serviço = 5
-19:57:28 | demanda=11 queued=1 running=10 workers_ativos=5 desejado=5 acao=manter | capacidade adequada
-19:57:51 | demanda=7 queued=6 running=1 workers_ativos=5 desejado=4 acao=manter | demanda abaixo da capacidade há 0s (reduz após 60s)
-19:58:52 | demanda=3 queued=0 running=3 workers_ativos=5 desejado=2 acao=diminuir | demanda ficou em até 4 workers por 61s
-19:58:54 | ESCALA- worker 425111efa818 drenando: não pega tasks novas, termina as 0 em execução
-19:58:59 | ESCALA- worker 425111efa818 removido sem tasks em execução
-20:00:10 | demanda=6 queued=0 running=6 workers_ativos=4 desejado=3 acao=diminuir | demanda ficou em até 3 workers por 61s
-20:00:12 | ESCALA- worker 3c183912a0a2 drenando: não pega tasks novas, termina as 1 em execução
-20:00:32 | demanda=0 queued=0 running=0 workers_ativos=3 drenando=1 desejado=1 acao=manter | ...
-20:00:38 | ESCALA- worker 3c183912a0a2 removido sem tasks em execução
-20:01:39 | demanda=0 queued=0 running=0 workers_ativos=3 desejado=1 acao=diminuir | demanda ficou em até 1 workers por 67s
-20:01:41 | ESCALA- worker fe437b807367 drenando: não pega tasks novas, termina as 0 em execução
-20:01:43 | ESCALA- worker cedae4ee2fb1 drenando: não pega tasks novas, termina as 0 em execução
-20:01:49 | ESCALA- worker fe437b807367 removido sem tasks em execução
-20:01:55 | ESCALA- worker cedae4ee2fb1 removido sem tasks em execução
-20:02:05 | demanda=0 queued=0 running=0 workers_ativos=1 desejado=1 acao=manter | capacidade adequada
-```
-
-![Demanda e workers ao longo do teste](evidencias/img/14_grafico_escala_automatica.png)
-
-Leitura do gráfico (gerado do log acima com [scripts/grafico_autoscaler.py](scripts/grafico_autoscaler.py)):
-
-- **Aumento**: 10 s depois do disparo a demanda (15 tasks) apareceu e o autoscaler foi **de 1 para 5
-  workers** de uma vez. Às 19:57:28 havia **10 tasks rodando ao mesmo tempo** (5 workers × 2).
-- **Redução**: em degraus (5 → 4 → 3 → 1), sempre depois de 60 s com a demanda abaixo da capacidade.
-  Às 20:00 a execução agendada da hora cheia somou 3 tasks à cauda (`running=6`), e o autoscaler
-  manteve 3 workers em vez de cair direto para 2.
-- **Sem perda de trabalho**: às 20:00:12 o worker `3c183912a0a2` foi drenado **com 1 task em execução**
-  (`capturar_produtos` da cauda, de 150 s). Ela terminou normalmente às 20:00:23 e só às 20:00:38 o
-  worker foi removido.
-
-**Pico visto de fora.** No Redis Commander, logo após o disparo (1 worker): `default (13)` tasks
-esperando e `unacked_index (2)` em execução:
+**Fila no Redis** logo depois, ainda com 1 worker: `default (13)` tasks esperando e
+`unacked_index (2)` em execução (1 worker × concorrência 2):
 
 ![Fila no Redis durante o pico](evidencias/img/07_redis_fila_pico.png)
 
-Flower ~40 s depois: **5 workers online, 2 tasks ativas em cada**:
+**09:20:57, 27 s depois do disparo: 5 workers e 10 tasks rodando ao mesmo tempo** (2 por worker).
+Os 4 novos ainda aparecem `health: starting`, mas já estão processando:
+
+![Pico com 5 workers](evidencias/img/term_14_pico_5_workers.png)
+
+Flower no mesmo instante, **5 workers online com 2 tasks ativas em cada**:
 
 ![Flower no pico com 5 workers](evidencias/img/08_flower_pico_5_workers.png)
 
-Flower depois do pico: **1 worker online** (o mínimo); os removidos aparecem *Offline*, todos com **Failed = 0**:
+Grid do Airflow logo depois:
+
+![Grid durante o pico](evidencias/img/09_grid_pico.png)
+
+**09:21:19, a cauda**: 1 execução com captura de 150 s:
+
+![Disparo da cauda](evidencias/img/term_15_cauda_disparo.png)
+
+**Log do autoscaler**: só as decisões de escala (o log completo, com uma linha a cada 10 s, está em
+[17_autoscaler_log_completo.txt](evidencias/17_autoscaler_log_completo.txt)):
+
+![Log do autoscaler](evidencias/img/term_16_autoscaler_log.png)
+
+Lendo o log (o pico das 09:20 é o descrito acima; sobre o das 09:17, veja o item 4 de
+[Ajustes feitos a partir dos testes](#ajustes-feitos-a-partir-dos-testes)):
+
+| Hora | Decisão | Por quê |
+|---|---|---|
+| 09:16:32 | 2 → 1 | 60 s sem demanda: vai para o mínimo |
+| 09:20:36 | **1 → 5** (criados às 09:20:38) | 15 tasks pedem 8 workers; o máximo é 5 |
+| 09:22:19 | 5 → 3 | o pico acabou; a cauda (3 tasks) pediu até 3 workers nos últimos 61 s. Saem 2 workers **ociosos** |
+| 09:23:41 | 3 → 2 | `5b278953fc70` é drenado **com 1 task em execução** |
+| 09:23:58 | remoção | `5b278953fc70` só é removido depois que a task termina |
+| 09:24:58 | 2 → 1 | volta ao mínimo |
+
+**Sem perda de trabalho na redução.** A task que estava no worker drenado é a `capturar_carrinhos`
+da cauda: rodou das 09:21:20 às 09:23:51 em `5b278953fc70`, terminou em `success` na 1ª tentativa, e
+o worker só foi removido às 09:23:58. No fim, sobram o worker mínimo e o autoscaler:
+
+![Cauda atravessando a drenagem](evidencias/img/term_18_cauda_drenagem.png)
+
+![Demanda e workers ao longo do teste](evidencias/img/14_grafico_escala_automatica.png)
+
+O gráfico (gerado do log completo com [scripts/grafico_autoscaler.py](scripts/grafico_autoscaler.py))
+mostra os dois picos: a capacidade **sobe junto** com a demanda e **desce em degraus**, sempre 60 s
+depois de a demanda cair.
+
+Flower depois do pico: **1 worker online** (o mínimo). Todos os outros, de todos os passos, aparecem
+*Offline* e com **Failed = 0**:
 
 ![Flower depois do pico com 1 worker](evidencias/img/10_flower_pos_pico_1_worker.png)
 
-**Nenhuma task com falha.** As 7 execuções do teste (5 do pico, a cauda e a agendada das 20:00)
-terminaram em `success`, com **todas as 28 tasks na 1ª tentativa** (`try_number = 1`), ou seja, nada
-foi salvo por retry. Veja [17_tasks_escala_automatica.txt](evidencias/17_tasks_escala_automatica.txt):
+**Nenhuma task com falha.** Resumo de **todas as execuções do dia**, direto do banco de metadados:
+**20 execuções, 80 tasks, todas em `success` e na 1ª tentativa** (`max_tentativa = 1`), ou seja,
+nenhuma foi salva por retry. Elas rodaram em **19 workers diferentes**, entre fixos e dinâmicos:
 
-```
-                run_id                | estado_execucao | tasks | sucesso | max_tentativa
---------------------------------------+-----------------+-------+---------+---------------
- pico_20261126T195623_1               | success         |     4 |       4 |             1
- pico_20261126T195623_2               | success         |     4 |       4 |             1
- pico_20261126T195623_3               | success         |     4 |       4 |             1
- pico_20261126T195623_4               | success         |     4 |       4 |             1
- pico_20261126T195623_5               | success         |     4 |       4 |             1
- pico_20261126T195743_1               | success         |     4 |       4 |             1
- scheduled__2026-11-26T22:00:00+00:00 | success         |     4 |       4 |             1
-
-    worker    | tasks | estados | max_tentativa
---------------+-------+---------+---------------
- 3c183912a0a2 |     4 | success |             1
- 425111efa818 |     3 | success |             1
- 571e314421f0 |     7 | success |             1
- cedae4ee2fb1 |     5 | success |             1
- fe437b807367 |     5 | success |             1
-```
+![Resumo de todas as execuções](evidencias/img/term_19_resumo_execucoes.png)
 
 **Graph sem tasks com falha**: uma execução do pico e a cauda (a que atravessou a drenagem):
 
@@ -492,34 +430,37 @@ foi salvo por retry. Veja [17_tasks_escala_automatica.txt](evidencias/17_tasks_e
 
 ![Graph da execução longa](evidencias/img/12_graph_cauda_sem_falhas.png)
 
-**Grid**: todas as execuções do dia em verde:
+**Grid**: as 20 execuções do dia em verde ("Total success 20"):
 
 ![Grid final](evidencias/img/13_grid_final.png)
 
-**Recursos acompanham a demanda** ([15_recursos_pico.txt](evidencias/15_recursos_pico.txt), soma do `docker stats`):
+**Recursos acompanham a demanda** (soma do `docker stats` de todos os containers a cada ~5 s,
+[20_recursos_pico.txt](evidencias/20_recursos_pico.txt)):
 
 ```
 hora     workers  mem_total_MiB  cpu_total_%
-19:56:11       1           2720           66
-19:57:24       5           5354          218
-19:58:58       5           4210           37
-19:59:20       4           4211           37
-20:00:52       3           3515           11
-20:02:03       1           2601           23
+09:16:50       1           2691            6
+09:17:23       5           5367          440    <- 1º pico
+09:19:13       2           3286           66
+09:21:08       5           5542           63    <- 2º pico (maior uso de memória: 5,4 GB)
+09:22:31       3           3957           15
+09:24:00       2           3217            7
+09:25:12       1           2718           13
 ```
 
 ### Ajustes feitos a partir dos testes
 
-Registro do que deu errado no caminho e como foi resolvido:
+Registro do que deu errado no caminho e como foi resolvido.
 
-1. **Docker Desktop travou no primeiro teste de pico.** Às 19:12, com 5 workers e 10 tasks
-   rodando, a VM do Docker (8 GB, 5 CPUs, compartilhados com o resto da stack) saturou: comandos
-   `docker` e o DNS interno pararam de responder e foi preciso reiniciar o Docker Desktop. As 15
-   capturas já tinham terminado; as 4 tasks `conferir_carga` que ficaram órfãs foram detectadas pelo
-   scheduler e **concluídas pelo retry automático** (lote `pico_20261126T190912`, `try_number` 2).
-   Para reduzir o consumo: webserver com 2 processos gunicorn em vez de 4
-   (`AIRFLOW__WEBSERVER__WORKERS`), healthcheck dos workers de 30 s para 60 s e o autoscaler passou a
-   fazer um único `docker inspect` por rodada. No teste seguinte, o pico de memória foi 5,3 GB.
+Durante o desenvolvimento (26/11/2026):
+
+1. **Docker Desktop travou no primeiro teste de pico.** Com 5 workers e 10 tasks rodando, a VM do
+   Docker (8 GB, 5 CPUs, compartilhados com o resto da stack) saturou: comandos `docker` e o DNS
+   interno pararam de responder e foi preciso reiniciar o Docker Desktop. As tasks órfãs foram
+   detectadas pelo scheduler e concluídas pelo retry automático. Para reduzir o consumo: webserver
+   com 2 processos gunicorn em vez de 4 (`AIRFLOW__WEBSERVER__WORKERS`), healthcheck dos workers de
+   30 s para 60 s e o autoscaler passou a fazer um único `docker inspect` por rodada. Na execução
+   final, o pico de memória foi 5,4 GB e nada travou.
 2. **Bug na redução.** A primeira versão nunca reduzia: com rodadas a cada ~10,2 s (e não 10 s
    exatos), a janela de 60 s nunca era considerada "coberta". A regra foi reescrita para contar há
    quanto tempo a demanda está **continuamente** abaixo da capacidade, e um teste de regressão com
@@ -528,6 +469,17 @@ Registro do que deu errado no caminho e como foi resolvido:
    `docker compose ... --profile autoscale up -d` (sem nomear o serviço) recriou o `airflow-worker`
    com 1 réplica. Por isso o comando documentado sobe **só** o serviço: `... up -d --build autoscaler`.
 
+Na execução final com prints (03/12/2026), dois passos foram feitos duas vezes, e as duas rodadas
+aparecem nos dados (por isso há 20 execuções e 19 workers no resumo):
+
+4. **Pico das 09:17 (`pico_20261203T091705`).** O autoscaler funcionou igual ao das 09:20 (1 → 5 às
+   09:17:09, 10 tasks rodando às 09:17:30, depois 5 → 2 → 1), mas os prints da interface saíram
+   atrasados: o roteiro esperava os 5 workers ficarem `healthy`, o que leva até 60 s, e o pico
+   (~70 s) já tinha acabado. O pico foi repetido às 09:20 esperando só os containers existirem.
+5. **Primeira redução 5 → 2 (08:59, `pico_20261203T085920`).** Também terminou com 12/12 tasks em
+   `success` na 1ª tentativa, mas o print ficou ambíguo: o prompt mostrava o horário em que apareceu,
+   não o do comando, e a redução parecia ter sido feita junto com o disparo. Foi repetida às 09:01
+   com o horário de início de cada comando e a consulta das tasks rodando antes da redução.
 
 ## Estrutura do projeto
 
@@ -552,9 +504,11 @@ airflow-workers/                       # MÁQUINA 2
     └── autoscaler.py                  # laço: mede, decide, aplica
 scripts/
 ├── simular_pico.sh                    # dispara N execuções simultâneas pela API REST
+├── sql/                               # consultas usadas nas evidências (banco e metadados)
+├── grafico_autoscaler.py              # log do autoscaler -> gráfico demanda x workers
 └── gerar_pdf.py                       # README -> relatorio/relatorio_atividade_02.pdf
 tests/                                 # pytest: política de escala e transformações
-evidencias/                            # saídas de terminal (.txt) e prints (img/)
+evidencias/                            # prints (img/) e saídas completas de terminal (.txt)
 ```
 
 ## Testes, lint e PDF

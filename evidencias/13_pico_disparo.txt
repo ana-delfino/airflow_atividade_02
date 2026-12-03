@@ -1,7 +1,14 @@
-19:56:23 disparando 5 execuções simultâneas (20 s por captura, lote pico_20261126T195623)
-  pico_20261126T195623_3 -> HTTP 200
-  pico_20261126T195623_2 -> HTTP 200
-  pico_20261126T195623_1 -> HTTP 200
-  pico_20261126T195623_4 -> HTTP 200
-  pico_20261126T195623_5 -> HTTP 200
-19:56:24 5 execuções criadas = 15 capturas de 20s na fila
+03/12/2026 09:20:27 airflow_atividade_02/airflow-workers $ docker compose -f docker-compose-workers-dynamic.yaml ps airflow-worker
+# comando iniciado às 09:20:27
+NAME                               IMAGE                              COMMAND                  SERVICE             CREATED             STATUS                    PORTS
+calango-workers-airflow-worker-1   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      22 minutes ago      Up 22 minutes (healthy)   8080/tcp
+03/12/2026 09:20:28 airflow_atividade_02/airflow-workers $ ../scripts/simular_pico.sh 5 20
+# comando iniciado às 09:20:30
+09:20:30 disparando 5 execuções simultâneas (20 s por captura, lote pico_20261203T092030)
+  pico_20261203T092030_1 -> HTTP 200
+  pico_20261203T092030_2 -> HTTP 200
+  pico_20261203T092030_4 -> HTTP 200
+  pico_20261203T092030_3 -> HTTP 200
+  pico_20261203T092030_5 -> HTTP 200
+09:20:31 5 execuções criadas = 15 capturas de 20s na fila
+03/12/2026 09:20:31 airflow_atividade_02/airflow-workers $ 

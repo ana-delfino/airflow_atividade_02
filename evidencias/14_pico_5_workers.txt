@@ -1,0 +1,18 @@
+03/12/2026 09:20:56 airflow_atividade_02/airflow-workers $ docker compose -f docker-compose-workers-dynamic.yaml ps airflow-worker; docker exec -i calango-scheduler-postgres-1 psql -q -U airflow -d airflow < ../scripts/sql/tasks_rodando.sql
+# comando iniciado às 09:20:57
+NAME                               IMAGE                              COMMAND                  SERVICE             CREATED             STATUS                             PORTS
+calango-workers-airflow-worker-1   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      23 minutes ago      Up 23 minutes (healthy)            8080/tcp
+calango-workers-airflow-worker-2   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      21 seconds ago      Up 20 seconds (health: starting)   8080/tcp
+calango-workers-airflow-worker-3   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      21 seconds ago      Up 20 seconds (health: starting)   8080/tcp
+calango-workers-airflow-worker-4   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      21 seconds ago      Up 20 seconds (health: starting)   8080/tcp
+calango-workers-airflow-worker-5   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      21 seconds ago      Up 19 seconds (health: starting)   8080/tcp
+    worker    | tasks_rodando |                                          tasks                                           
+--------------+---------------+------------------------------------------------------------------------------------------
+ 330aea86bbf0 |             2 | capturar_usuarios (pico_20261203T092030_5), capturar_produtos (pico_20261203T092030_5)
+ 5b278953fc70 |             2 | capturar_produtos (pico_20261203T092030_1), capturar_usuarios (pico_20261203T092030_3)
+ 8e0f6cf93ab6 |             2 | capturar_usuarios (pico_20261203T092030_2), capturar_produtos (pico_20261203T092030_3)
+ 8f03648a1c65 |             2 | capturar_carrinhos (pico_20261203T092030_1), capturar_carrinhos (pico_20261203T092030_3)
+ a7a0506addca |             2 | capturar_usuarios (pico_20261203T092030_1), capturar_produtos (pico_20261203T092030_2)
+(5 rows)
+
+03/12/2026 09:20:58 airflow_atividade_02/airflow-workers $ 

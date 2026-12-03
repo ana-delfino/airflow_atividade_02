@@ -1,3 +1,0 @@
-19:57:44 disparando 1 execuções simultâneas (150 s por captura, lote pico_20261126T195743)
-  pico_20261126T195743_1 -> HTTP 200
-19:57:45 1 execuções criadas = 3 capturas de 150s na fila

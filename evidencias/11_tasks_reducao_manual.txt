@@ -1,21 +1,19 @@
-$ psql airflow (metadados): tasks do lote pico_20261126T190630 (com redução 5 -> 2 no meio)
+03/12/2026 09:02:47 airflow_atividade_02/airflow-workers $ docker exec -i calango-scheduler-postgres-1 psql -q -U airflow -d airflow -v lote=pico_20261203T090151 < ../scripts/sql/tasks_por_execucao.sql
+# comando iniciado às 09:02:47
          run_id         |      task_id       |  state  | try_number |   hostname   |  inicio  |   fim    
 ------------------------+--------------------+---------+------------+--------------+----------+----------
- pico_20261126T190630_1 | capturar_carrinhos | success |          1 | 89c16a809622 | 19:06:38 | 19:07:13
- pico_20261126T190630_3 | conferir_carga     | success |          1 | 89c16a809622 | 19:07:16 | 19:07:18
- pico_20261126T190630_1 | conferir_carga     | success |          1 | 89c16a809622 | 19:07:18 | 19:07:20
- pico_20261126T190630_3 | capturar_carrinhos | success |          1 | a7cc9bbbd4ee | 19:06:38 | 19:07:12
- pico_20261126T190630_2 | capturar_produtos  | success |          1 | a7cc9bbbd4ee | 19:06:38 | 19:07:13
- pico_20261126T190630_2 | conferir_carga     | success |          1 | a7cc9bbbd4ee | 19:07:18 | 19:07:20
- pico_20261126T190630_1 | capturar_usuarios  | success |          1 | dfffa7108096 | 19:06:39 | 19:07:15
- pico_20261126T190630_2 | capturar_usuarios  | success |          1 | dfffa7108096 | 19:06:39 | 19:07:14
- pico_20261126T190630_3 | capturar_usuarios  | success |          1 | eaa76a03df5e | 19:06:38 | 19:07:14
- pico_20261126T190630_3 | capturar_produtos  | success |          1 | eaa76a03df5e | 19:06:39 | 19:07:14
- pico_20261126T190630_2 | capturar_carrinhos | success |          1 | fb8ece313392 | 19:06:40 | 19:07:15
- pico_20261126T190630_1 | capturar_produtos  | success |          1 | fb8ece313392 | 19:06:40 | 19:07:15
+ pico_20261203T090151_1 | capturar_usuarios  | success |          1 | 8f03648a1c65 | 09:01:53 | 09:02:23
+ pico_20261203T090151_1 | capturar_carrinhos | success |          1 | 1a499caf6a7e | 09:01:53 | 09:02:24
+ pico_20261203T090151_1 | capturar_produtos  | success |          1 | 1294bd52370a | 09:01:53 | 09:02:24
+ pico_20261203T090151_1 | conferir_carga     | success |          1 | 1a499caf6a7e | 09:02:26 | 09:02:27
+ pico_20261203T090151_2 | capturar_produtos  | success |          1 | 8f03648a1c65 | 09:01:53 | 09:02:24
+ pico_20261203T090151_2 | capturar_carrinhos | success |          1 | 4119441fe6dd | 09:01:53 | 09:02:24
+ pico_20261203T090151_2 | capturar_usuarios  | success |          1 | 1294bd52370a | 09:01:53 | 09:02:24
+ pico_20261203T090151_2 | conferir_carga     | success |          1 | 8f03648a1c65 | 09:02:26 | 09:02:27
+ pico_20261203T090151_3 | capturar_produtos  | success |          1 | 488a359918f9 | 09:01:53 | 09:02:24
+ pico_20261203T090151_3 | capturar_carrinhos | success |          1 | 1a499caf6a7e | 09:01:53 | 09:02:24
+ pico_20261203T090151_3 | capturar_usuarios  | success |          1 | 4119441fe6dd | 09:01:53 | 09:02:24
+ pico_20261203T090151_3 | conferir_carga     | success |          1 | 1a499caf6a7e | 09:02:26 | 09:02:27
 (12 rows)
 
-
-# hostnames dos 2 workers que ficaram (os outros 3 foram removidos durante a execução):
-calango-workers-airflow-worker-1 -> a7cc9bbbd4ee
-calango-workers-airflow-worker-3 -> 89c16a809622
+03/12/2026 09:02:48 airflow_atividade_02/airflow-workers $ 

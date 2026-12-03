@@ -1,5 +1,0 @@
-19:06:30 disparando 3 execuções simultâneas (30 s por captura, lote pico_20261126T190630)
-  pico_20261126T190630_2 -> HTTP 200
-  pico_20261126T190630_3 -> HTTP 200
-  pico_20261126T190630_1 -> HTTP 200
-19:06:31 3 execuções criadas = 9 capturas de 30s na fila

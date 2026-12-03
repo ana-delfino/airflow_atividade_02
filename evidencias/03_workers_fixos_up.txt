@@ -1,13 +1,14 @@
-$ docker compose -f docker-compose-workers.yaml up -d
- Container calango-worker-1  Creating
+03/12/2026 08:55:02 airflow_atividade_02/airflow-scheduler $ cd ../airflow-workers && docker compose --progress plain -f docker-compose-workers.yaml up -d
  Container calango-worker-2  Creating
  Container calango-worker-3  Creating
+ Container calango-worker-1  Creating
+ Container calango-worker-3  Created
  Container calango-worker-1  Created
  Container calango-worker-2  Created
- Container calango-worker-3  Created
  Container calango-worker-1  Starting
  Container calango-worker-2  Starting
  Container calango-worker-3  Starting
+ Container calango-worker-2  Started
  Container calango-worker-3  Started
  Container calango-worker-1  Started
- Container calango-worker-2  Started
+03/12/2026 08:55:03 airflow_atividade_02/airflow-workers $ 

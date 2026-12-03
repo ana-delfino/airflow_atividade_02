@@ -1,0 +1,14 @@
+03/12/2026 09:25:31 airflow_atividade_02/airflow-workers $ docker exec -i calango-scheduler-postgres-1 psql -q -U airflow -d airflow -v lote=pico_20261203T092119 < ../scripts/sql/tasks_por_execucao.sql; docker compose -f docker-compose-workers-dynamic.yaml ps
+# comando iniciado às 09:25:32
+         run_id         |      task_id       |  state  | try_number |   hostname   |  inicio  |   fim    
+------------------------+--------------------+---------+------------+--------------+----------+----------
+ pico_20261203T092119_1 | capturar_carrinhos | success |          1 | 5b278953fc70 | 09:21:20 | 09:23:51
+ pico_20261203T092119_1 | capturar_usuarios  | success |          1 | a7a0506addca | 09:21:20 | 09:23:51
+ pico_20261203T092119_1 | capturar_produtos  | success |          1 | 8f03648a1c65 | 09:21:20 | 09:23:51
+ pico_20261203T092119_1 | conferir_carga     | success |          1 | 8f03648a1c65 | 09:23:52 | 09:23:53
+(4 rows)
+
+NAME                               IMAGE                              COMMAND                  SERVICE             CREATED             STATUS                    PORTS
+calango-workers-airflow-worker-1   apache/airflow:2.10.5-python3.11   "/usr/bin/dumb-init …"   airflow-worker      27 minutes ago      Up 27 minutes (healthy)   8080/tcp
+calango-workers-autoscaler-1       calango/autoscaler:1.0             "python autoscaler.py"   autoscaler          10 minutes ago      Up 10 minutes             
+03/12/2026 09:25:32 airflow_atividade_02/airflow-workers $ 

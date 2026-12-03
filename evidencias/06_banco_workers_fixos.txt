@@ -1,0 +1,17 @@
+03/12/2026 08:57:09 airflow_atividade_02/airflow-workers $ docker exec -i calango-scheduler-postgres_dw-1 psql -q -U calango -d calango_dw < ../scripts/sql/dw_coletas.sql
+                run_id                | entidade  | qtd_registros |  worker  |  inicio  |   fim    
+--------------------------------------+-----------+---------------+----------+----------+----------
+ pico_20261203T085559_1               | carrinhos |             7 | worker-1 | 08:56:02 | 08:56:23
+ pico_20261203T085559_1               | produtos  |            20 | worker-1 | 08:56:02 | 08:56:23
+ pico_20261203T085559_1               | usuarios  |            10 | worker-3 | 08:56:02 | 08:56:23
+ scheduled__2026-12-03T10:00:00+00:00 | carrinhos |             7 | worker-3 | 08:56:02 | 08:56:23
+ scheduled__2026-12-03T10:00:00+00:00 | produtos  |            20 | worker-2 | 08:56:02 | 08:56:23
+ scheduled__2026-12-03T10:00:00+00:00 | usuarios  |            10 | worker-2 | 08:56:02 | 08:56:23
+(6 rows)
+
+ usuarios_com_senha_gravada 
+----------------------------
+                          0
+(1 row)
+
+03/12/2026 08:57:11 airflow_atividade_02/airflow-workers $ 

@@ -1,0 +1,75 @@
+2026-12-03 09:15:31 | autoscaler iniciado | min=1 max=5 concorrencia=2 intervalo=10s janela_reducao=60s
+2026-12-03 09:15:31 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 0s (reduz após 60s)
+2026-12-03 09:15:42 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 10s (reduz após 60s)
+2026-12-03 09:15:52 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 20s (reduz após 60s)
+2026-12-03 09:16:02 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 30s (reduz após 60s)
+2026-12-03 09:16:12 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 40s (reduz após 60s)
+2026-12-03 09:16:22 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 50s (reduz após 60s)
+2026-12-03 09:16:32 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=diminuir | demanda ficou em até 1 workers por 60s
+2026-12-03 09:16:33 | ESCALA- worker 1a499caf6a7e drenando: não pega tasks novas, termina as 0 em execução
+2026-12-03 09:16:38 | ESCALA- worker 1a499caf6a7e removido sem tasks em execução
+2026-12-03 09:16:48 | demanda=0 queued=0 running=0 workers_ativos=1 drenando=0 desejado=1 acao=manter | capacidade adequada
+2026-12-03 09:16:58 | demanda=0 queued=0 running=0 workers_ativos=1 drenando=0 desejado=1 acao=manter | capacidade adequada
+2026-12-03 09:17:08 | demanda=15 queued=13 running=2 workers_ativos=1 drenando=0 desejado=5 acao=aumentar | demanda pede 5 workers, há 1
+2026-12-03 09:17:09 | ESCALA+ 4 worker(s) criado(s): containers do serviço = 5
+2026-12-03 09:17:20 | demanda=15 queued=13 running=2 workers_ativos=5 drenando=0 desejado=5 acao=manter | capacidade adequada
+2026-12-03 09:17:30 | demanda=13 queued=3 running=10 workers_ativos=5 drenando=0 desejado=5 acao=manter | capacidade adequada
+2026-12-03 09:17:40 | demanda=13 queued=3 running=10 workers_ativos=5 drenando=0 desejado=5 acao=manter | capacidade adequada
+2026-12-03 09:17:50 | demanda=4 queued=0 running=4 workers_ativos=5 drenando=0 desejado=2 acao=manter | demanda abaixo da capacidade há 0s (reduz após 60s)
+2026-12-03 09:18:00 | demanda=3 queued=0 running=3 workers_ativos=5 drenando=0 desejado=2 acao=manter | demanda abaixo da capacidade há 10s (reduz após 60s)
+2026-12-03 09:18:10 | demanda=2 queued=0 running=2 workers_ativos=5 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 20s (reduz após 60s)
+2026-12-03 09:18:20 | demanda=0 queued=0 running=0 workers_ativos=5 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 30s (reduz após 60s)
+2026-12-03 09:18:30 | demanda=0 queued=0 running=0 workers_ativos=5 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 40s (reduz após 60s)
+2026-12-03 09:18:40 | demanda=0 queued=0 running=0 workers_ativos=5 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 51s (reduz após 60s)
+2026-12-03 09:18:50 | demanda=0 queued=0 running=0 workers_ativos=5 drenando=0 desejado=1 acao=diminuir | demanda ficou em até 2 workers por 61s
+2026-12-03 09:18:52 | ESCALA- worker ed229eed5c1e drenando: não pega tasks novas, termina as 0 em execução
+2026-12-03 09:18:53 | ESCALA- worker 4be74ed2d70d drenando: não pega tasks novas, termina as 0 em execução
+2026-12-03 09:18:55 | ESCALA- worker dc76c98341e2 drenando: não pega tasks novas, termina as 0 em execução
+2026-12-03 09:19:00 | ESCALA- worker ed229eed5c1e removido sem tasks em execução
+2026-12-03 09:19:04 | ESCALA- worker 4be74ed2d70d removido sem tasks em execução
+2026-12-03 09:19:10 | ESCALA- worker dc76c98341e2 removido sem tasks em execução
+2026-12-03 09:19:20 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 0s (reduz após 60s)
+2026-12-03 09:19:30 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 10s (reduz após 60s)
+2026-12-03 09:19:40 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 20s (reduz após 60s)
+2026-12-03 09:19:50 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 30s (reduz após 60s)
+2026-12-03 09:20:00 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 40s (reduz após 60s)
+2026-12-03 09:20:10 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 50s (reduz após 60s)
+2026-12-03 09:20:20 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=diminuir | demanda ficou em até 1 workers por 60s
+2026-12-03 09:20:22 | ESCALA- worker 1b23923d9456 drenando: não pega tasks novas, termina as 0 em execução
+2026-12-03 09:20:26 | ESCALA- worker 1b23923d9456 removido sem tasks em execução
+2026-12-03 09:20:36 | demanda=15 queued=13 running=2 workers_ativos=1 drenando=0 desejado=5 acao=aumentar | demanda pede 5 workers, há 1
+2026-12-03 09:20:38 | ESCALA+ 4 worker(s) criado(s): containers do serviço = 5
+2026-12-03 09:20:48 | demanda=15 queued=13 running=2 workers_ativos=5 drenando=0 desejado=5 acao=manter | capacidade adequada
+2026-12-03 09:20:58 | demanda=13 queued=3 running=10 workers_ativos=5 drenando=0 desejado=5 acao=manter | capacidade adequada
+2026-12-03 09:21:08 | demanda=13 queued=3 running=10 workers_ativos=5 drenando=0 desejado=5 acao=manter | capacidade adequada
+2026-12-03 09:21:18 | demanda=3 queued=0 running=3 workers_ativos=5 drenando=0 desejado=2 acao=manter | demanda abaixo da capacidade há 0s (reduz após 60s)
+2026-12-03 09:21:28 | demanda=6 queued=0 running=6 workers_ativos=5 drenando=0 desejado=3 acao=manter | demanda abaixo da capacidade há 10s (reduz após 60s)
+2026-12-03 09:21:38 | demanda=3 queued=0 running=3 workers_ativos=5 drenando=0 desejado=2 acao=manter | demanda abaixo da capacidade há 20s (reduz após 60s)
+2026-12-03 09:21:48 | demanda=3 queued=0 running=3 workers_ativos=5 drenando=0 desejado=2 acao=manter | demanda abaixo da capacidade há 30s (reduz após 60s)
+2026-12-03 09:21:59 | demanda=3 queued=0 running=3 workers_ativos=5 drenando=0 desejado=2 acao=manter | demanda abaixo da capacidade há 40s (reduz após 60s)
+2026-12-03 09:22:09 | demanda=3 queued=0 running=3 workers_ativos=5 drenando=0 desejado=2 acao=manter | demanda abaixo da capacidade há 51s (reduz após 60s)
+2026-12-03 09:22:19 | demanda=3 queued=0 running=3 workers_ativos=5 drenando=0 desejado=2 acao=diminuir | demanda ficou em até 3 workers por 61s
+2026-12-03 09:22:20 | ESCALA- worker 8e0f6cf93ab6 drenando: não pega tasks novas, termina as 0 em execução
+2026-12-03 09:22:22 | ESCALA- worker 330aea86bbf0 drenando: não pega tasks novas, termina as 0 em execução
+2026-12-03 09:22:26 | ESCALA- worker 8e0f6cf93ab6 removido sem tasks em execução
+2026-12-03 09:22:30 | ESCALA- worker 330aea86bbf0 removido sem tasks em execução
+2026-12-03 09:22:41 | demanda=3 queued=0 running=3 workers_ativos=3 drenando=0 desejado=2 acao=manter | demanda abaixo da capacidade há 0s (reduz após 60s)
+2026-12-03 09:22:51 | demanda=3 queued=0 running=3 workers_ativos=3 drenando=0 desejado=2 acao=manter | demanda abaixo da capacidade há 10s (reduz após 60s)
+2026-12-03 09:23:01 | demanda=3 queued=0 running=3 workers_ativos=3 drenando=0 desejado=2 acao=manter | demanda abaixo da capacidade há 20s (reduz após 60s)
+2026-12-03 09:23:11 | demanda=3 queued=0 running=3 workers_ativos=3 drenando=0 desejado=2 acao=manter | demanda abaixo da capacidade há 30s (reduz após 60s)
+2026-12-03 09:23:21 | demanda=3 queued=0 running=3 workers_ativos=3 drenando=0 desejado=2 acao=manter | demanda abaixo da capacidade há 40s (reduz após 60s)
+2026-12-03 09:23:31 | demanda=3 queued=0 running=3 workers_ativos=3 drenando=0 desejado=2 acao=manter | demanda abaixo da capacidade há 50s (reduz após 60s)
+2026-12-03 09:23:41 | demanda=3 queued=0 running=3 workers_ativos=3 drenando=0 desejado=2 acao=diminuir | demanda ficou em até 2 workers por 60s
+2026-12-03 09:23:43 | ESCALA- worker 5b278953fc70 drenando: não pega tasks novas, termina as 1 em execução
+2026-12-03 09:23:53 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=1 desejado=1 acao=manter | demanda abaixo da capacidade há 0s (reduz após 60s)
+2026-12-03 09:23:58 | ESCALA- worker 5b278953fc70 removido sem tasks em execução
+2026-12-03 09:24:08 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 15s (reduz após 60s)
+2026-12-03 09:24:18 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 25s (reduz após 60s)
+2026-12-03 09:24:28 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 35s (reduz após 60s)
+2026-12-03 09:24:38 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 45s (reduz após 60s)
+2026-12-03 09:24:48 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=manter | demanda abaixo da capacidade há 55s (reduz após 60s)
+2026-12-03 09:24:58 | demanda=0 queued=0 running=0 workers_ativos=2 drenando=0 desejado=1 acao=diminuir | demanda ficou em até 1 workers por 65s
+2026-12-03 09:25:00 | ESCALA- worker a7a0506addca drenando: não pega tasks novas, termina as 0 em execução
+2026-12-03 09:25:04 | ESCALA- worker a7a0506addca removido sem tasks em execução
+2026-12-03 09:25:14 | demanda=0 queued=0 running=0 workers_ativos=1 drenando=0 desejado=1 acao=manter | capacidade adequada
+2026-12-03 09:25:24 | demanda=0 queued=0 running=0 workers_ativos=1 drenando=0 desejado=1 acao=manter | capacidade adequada
